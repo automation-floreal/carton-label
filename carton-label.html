@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carton Label Maker</title>
+<style>
+  :root{
+    --bg:#eef2f9; --card:#fff; --ink:#172033; --muted:#5d6b82; --line:#dbe2ee;
+    --brand1:#3a1c71; --brand2:#2b5bd7; --brand3:#00a6a6;
+    --accent:#2b5bd7; --accent2:#00a6a6; --hot:#ff8a00; --hot2:#ff5e62;
+    --warn:#8a5300; --warn-bg:#fff3dc; --err:#b3261e; --ok:#1b7a43;
+    --radius:14px; --shadow:0 1px 2px rgba(23,32,51,.06),0 8px 24px rgba(43,91,215,.08);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);
+    background:radial-gradient(1200px 500px at 85% -10%,#dfe8ff 0,transparent 60%),radial-gradient(900px 400px at -10% 30%,#d9f5f3 0,transparent 55%),var(--bg);
+    min-height:100vh}
+  header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    padding:14px 24px;color:#fff;background:linear-gradient(100deg,var(--brand1),var(--brand2) 55%,var(--brand3));
+    box-shadow:0 4px 18px rgba(43,91,215,.35)}
+  .logo{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.16);
+    border:1px solid rgba(255,255,255,.3);font-size:20px}
+  .brandlogo{height:56px;width:auto;display:block;padding-right:14px;margin-right:2px;border-right:1px solid rgba(255,255,255,.35)}
+  footer{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;text-align:center;padding:22px 24px 26px;color:#fff;font-size:13px;
+    background:linear-gradient(100deg,var(--brand1),var(--brand2) 55%,var(--brand3));margin-top:10px}
+  footer b{font-weight:700} footer .ver{justify-self:end;font-size:12px;font-weight:600;opacity:.85}
+  @media (max-width:640px){footer{grid-template-columns:1fr}footer .ver{justify-self:center}} footer .sep{opacity:.5;margin:0 10px}
+  header h1{font-size:19px;margin:0 auto 0 0;font-weight:700;letter-spacing:.2px;line-height:1.2}
+  header h1 span{display:block;color:rgba(255,255,255,.78);font-weight:400;font-size:12.5px;letter-spacing:0}
+  button,.btn{font:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;
+    padding:8px 14px;cursor:pointer;white-space:nowrap;transition:transform .12s,box-shadow .15s,background .15s,border-color .15s}
+  button:hover:not(:disabled){border-color:#a9b8d6;box-shadow:0 2px 8px rgba(43,91,215,.15)}
+  button:active:not(:disabled){transform:translateY(1px)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  header button{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);color:#fff;font-weight:600}
+  header button:hover:not(:disabled){background:rgba(255,255,255,.26);border-color:#fff;box-shadow:none}
+  header button.danger:hover:not(:disabled){background:rgba(255,94,98,.35)}
+  button.primary{background:linear-gradient(135deg,var(--hot),var(--hot2));border:0;color:#fff;font-weight:700;
+    box-shadow:0 4px 14px rgba(255,94,98,.45);padding:9px 18px}
+  header button.primary:hover:not(:disabled){background:linear-gradient(135deg,#ff9a1f,#ff6f72);box-shadow:0 6px 18px rgba(255,94,98,.55)}
+  button.small{padding:6px 12px;font-size:13px}
+  button.tint{background:#eef3ff;border-color:#cddaf7;color:#1f4bb5;font-weight:600}
+  button.tint:hover:not(:disabled){background:#e2ebff}
+  button.soft-danger{background:#fff1f1;border-color:#f6caca;color:#b3261e;font-weight:600}
+  button.icon{padding:4px 9px;color:#9aa6ba;border-color:transparent;background:transparent}
+  button.icon:hover{color:#b3261e;background:#fff1f1;border-color:#f6caca;box-shadow:none}
+  main{display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:22px;padding:24px;max-width:1500px;margin:0 auto}
+  @media (max-width:1050px){main{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid #e3e9f4;border-radius:var(--radius);padding:18px 20px;margin-bottom:20px;
+    box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .card.step::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c,var(--accent))}
+  .card.s1{--c:linear-gradient(var(--brand2),#6a8cff)} .card.s2{--c:linear-gradient(var(--brand3),#4fd1c5)}
+  .card.s3{--c:linear-gradient(var(--hot),var(--hot2))} .card.s4{--c:linear-gradient(#8e44ad,#c06ee0)}
+  .card h2{font-size:16px;margin:0 0 14px;display:flex;align-items:center;gap:10px;font-weight:700}
+  .card h2 .num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;color:#fff;font-size:13px;
+    background:var(--c,var(--accent));box-shadow:0 3px 8px rgba(0,0,0,.15)}
+  .card h2 .sub{color:var(--muted);font-weight:400;font-size:12.5px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 18px}
+  label.f{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.2px}
+  label.f .hint{font-size:11.5px;color:#8b97ab;font-weight:400}
+  input,select,textarea{font:inherit;font-weight:400;color:var(--ink);border:1.5px solid var(--line);border-radius:9px;padding:8px 10px;
+    background:#f9fbff;width:100%;transition:border-color .15s,box-shadow .15s,background .15s}
+  input:hover,select:hover,textarea:hover{border-color:#c3cfe4}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);background:#fff;box-shadow:0 0 0 4px rgba(43,91,215,.14)}
+  ::placeholder{color:#a8b3c5;font-style:italic;opacity:1}
+  input:disabled{background:#eef1f6;color:#8b97ab}
+  textarea{resize:vertical;min-height:96px}
+  .check{display:inline-flex;align-items:center;gap:10px;font-size:13.5px;color:var(--ink);cursor:pointer;
+    background:#effaf9;border:1px solid #c7ece9;padding:8px 12px;border-radius:9px}
+  .check input{width:18px;height:18px;accent-color:var(--brand3)}
+  .tablewrap{overflow-x:auto;margin-top:12px;border:1px solid #e3e9f4;border-radius:11px}
+  table.rows{width:100%;border-collapse:collapse}
+  table.rows th{font-size:11.5px;color:#fff;font-weight:700;text-align:left;padding:9px 6px;text-transform:uppercase;letter-spacing:.4px;background:transparent}
+  table.rows thead tr{background:linear-gradient(90deg,#16756f,var(--brand3))}
+  table.rows td.empty{text-align:center;color:var(--muted);padding:22px 10px;font-size:13px}
+  table.rows td{padding:4px 6px;border-top:1px solid #edf1f7}
+  table.rows tbody tr:nth-child(even){background:#f6fafc}
+  table.rows tbody tr:hover{background:#ecf8f7}
+  table.rows td.idx{color:#16756f;font-size:12px;font-weight:700;width:30px;text-align:center}
+  table.rows input{padding:6px 8px;background:#fff}
+  table.rows input[type=number]{width:82px}
+  table.rows input[data-f=size],table.rows input[data-f=units]{font-weight:700}
+  .rowtools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:16px}
+  .stat{border-radius:12px;padding:10px 14px;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+  .stat small{display:block;font-size:11.5px;opacity:.88;text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+  .stat b{font-size:24px;line-height:1.2}
+  .stat.a{background:linear-gradient(135deg,#2b5bd7,#6a8cff)} .stat.b{background:linear-gradient(135deg,#0f8f8a,#38c9bd)}
+  .stat.c{background:linear-gradient(135deg,#7b3fa8,#b36ad8)} .stat.d{background:linear-gradient(135deg,#ff8a00,#ff5e62)}
+  .sizes{border-collapse:separate;border-spacing:0;margin-top:14px;font-size:13px;border:1px solid #e3e9f4;border-radius:10px;overflow:hidden}
+  .sizes th,.sizes td{padding:6px 12px;text-align:center;border-left:1px solid #edf1f7}
+  .sizes tr+tr td,.sizes tr+tr th{border-top:1px solid #edf1f7}
+  .sizes tr:first-child th{background:#eef3ff;color:#1f4bb5}
+  .sizes th:first-child{background:#f6f8fc;color:var(--muted);text-align:left;border-left:0}
+  .sizes td{font-weight:600}
+  .msgs{margin-top:12px;display:flex;flex-direction:column;gap:7px}
+  .msg{padding:9px 12px;border-radius:10px;font-size:13px;border-left:4px solid currentColor}
+  .msg.warn{background:var(--warn-bg);color:var(--warn)}
+  .msg.err{background:#fdeceb;color:var(--err)}
+  .msg.ok{background:#e6f6ec;color:var(--ok)}
+  .msg.info{background:#e9f0ff;color:#1f4bb5}
+  .msg button{margin-left:6px}
+  details summary{cursor:pointer;font-weight:700;font-size:15px;list-style:none;display:flex;align-items:center;gap:10px}
+  details summary::-webkit-details-marker{display:none}
+  details summary::after{content:"▸";margin-left:auto;color:var(--muted);transition:transform .2s}
+  details[open] summary::after{transform:rotate(90deg)}
+  .caps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px 18px;margin-top:12px}
+  .caps textarea{min-height:56px}
+  aside{position:sticky;top:90px;align-self:start}
+  @media (max-width:1050px){aside{position:static}}
+  .preview-card{padding:0}
+  .preview-head{display:flex;align-items:center;gap:10px;padding:14px 18px;color:#fff;
+    background:linear-gradient(100deg,#1d2440,#2c3a6b)}
+  .preview-head h2{margin:0;font-size:15px;color:#fff}
+  .preview-head .pill{margin-left:auto;font-size:11.5px;font-weight:700;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);
+    padding:3px 10px;border-radius:99px}
+  .preview-wrap{padding:22px;display:flex;justify-content:center;
+    background:repeating-linear-gradient(45deg,#273154 0 12px,#2a355b 12px 24px)}
+  #preview{background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.45);display:block;max-width:100%;border-radius:2px}
+  .nav{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px}
+  .nav button{width:40px;font-size:15px;background:#eef3ff;border-color:#cddaf7;color:#1f4bb5}
+  .nav .where{font-size:13px;font-weight:600;text-align:center;flex:1}
+  .preview-foot{padding:0 16px 14px;margin:0}
+  .muted{color:var(--muted);font-size:12.5px}
+  #importStatus:empty{display:none}
+  #importStatus{padding:10px 12px}
+  .sheetpick{display:flex;gap:8px;align-items:center;margin-top:8px}
+  .sheetpick select{width:auto}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <img class="brandlogo" src="data:image/png;base64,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" alt="Floreal">
+  <h1>Carton Label Maker <span>Packing list → box labels, one per page</span></h1>
+  <input type="file" id="fileInput" accept=".xlsx,.xlsm" class="hidden">
+  <button id="importBtn">⤒ Import packing list</button>
+  <button id="clearData" class="danger" title="Remove all shipment details and cartons">✕ Clear data</button>
+  <button id="downloadBtn" class="primary">⬇ Download PDF</button>
+</header>
+
+<main>
+<section>
+  <div id="importStatus" class="card"></div>
+
+  <div class="card step s1">
+    <h2><span class="num">1</span>Shipment details <span class="sub">same on every label</span></h2>
+    <div class="grid">
+      <label class="f">Lieferant / supplier
+        <input data-bind="shipment.supplier" placeholder="Type supplier name"></label>
+      <label class="f">Bestellnummer / PH item number
+        <input data-bind="shipment.item" placeholder="Type PH item no. (e.g. 951585)"></label>
+      <label class="f">Bezeichnung / name
+        <input data-bind="shipment.name" placeholder="Type article no. (e.g. 9101810003)">
+        <span class="hint">Your demo label uses the supplier article no. here</span></label>
+      <label class="f">Bestellungsnummer / purchase order no.
+        <input data-bind="shipment.po" placeholder="Type PO no. (e.g. PC00078085)"></label>
+      <label class="f" style="grid-row:span 2">An / to (delivery address)
+        <textarea data-bind="shipment.buyer" rows="4" placeholder="Type the full delivery address, one line per row:&#10;company, street, postcode + city, country"></textarea></label>
+    </div>
+  </div>
+
+  <div class="card step s2">
+    <h2><span class="num">2</span>Cartons <span class="sub">one row per carton range, like the packing list</span></h2>
+    <label class="check"><input type="checkbox" data-bind="showColour"> Show colour on label (adds a "Farbe / colour" line)</label>
+    <div class="tablewrap">
+    <table class="rows">
+      <thead><tr><th></th><th>Carton from</th><th>to</th><th>No. of cartons</th><th>Colour</th><th>Size</th><th>Units / carton</th><th></th></tr></thead>
+      <tbody id="rowsBody"></tbody>
+    </table>
+    </div>
+    <div class="rowtools">
+      <button id="addRow" class="small tint">+ Add row</button>
+      <button id="renumber" class="small" title="Number all rows 1, 2, 3 … in table order, using each row's carton count">Renumber cartons 1…N</button>
+      <button id="clearRows" class="small soft-danger">Clear rows</button>
+    </div>
+    <div class="stats" id="totals"></div>
+    <div id="sizeTable"></div>
+    <div class="msgs" id="msgs"></div>
+  </div>
+
+  <div class="card step s3">
+    <h2><span class="num">3</span>Page &amp; output <span class="sub">change page size any time</span></h2>
+    <div class="grid">
+      <label class="f">Page size
+        <select data-bind="page.preset">
+          <option value="A4">A4 (210 × 297 mm)</option>
+          <option value="A5">A5 (148 × 210 mm)</option>
+          <option value="A6">A6 (105 × 148 mm)</option>
+          <option value="Letter">US Letter (216 × 279 mm)</option>
+          <option value="L100x150">Label 100 × 150 mm (4 × 6 in)</option>
+          <option value="custom">Custom…</option>
+        </select></label>
+      <label class="f">Width (mm)<input type="number" min="30" step="0.1" data-bind="page.w" data-num></label>
+      <label class="f">Height (mm)<input type="number" min="30" step="0.1" data-bind="page.h" data-num></label>
+      <label class="f">Orientation
+        <select data-bind="page.orient"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label>
+      <label class="f">Margin (mm)<input type="number" min="0" step="1" data-bind="page.margin" data-num></label>
+      <label class="f">Text size (%)<input type="number" min="40" max="200" step="5" data-bind="page.textScale" data-num>
+        <span class="hint">Long text is shrunk automatically to fit its box</span></label>
+      <label class="f">Total cartons for "OF …"
+        <input type="number" min="1" data-bind="totalOverride" placeholder="Automatic (leave empty)">
+        <span class="hint">Leave empty to use the highest carton number</span></label>
+      <label class="f">Only print cartons from
+        <input type="number" min="1" data-bind="rangeFrom" placeholder="From first carton"></label>
+      <label class="f">… to
+        <input type="number" min="1" data-bind="rangeTo" placeholder="To last carton">
+        <span class="hint">For reprinting a few labels</span></label>
+    </div>
+  </div>
+
+  <div class="card step s4">
+    <details>
+      <summary><span class="num" style="display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;color:#fff;font-size:13px;background:linear-gradient(#8e44ad,#c06ee0)">4</span>Label wording <span class="sub" style="font-weight:400;color:var(--muted);font-size:12.5px">captions &amp; carton number format</span></summary>
+      <p class="muted">Change the left-hand captions or the carton number format. Use a line break to put German and English on separate lines.</p>
+      <div class="caps" id="caps"></div>
+      <div class="grid" style="margin-top:12px">
+        <label class="f">Carton number format
+          <input data-bind="boxFormat">
+          <span class="hint">{n} = carton number, {total} = total cartons</span></label>
+      </div>
+      <div class="rowtools"><button id="resetCaps" class="small">Reset wording to default</button></div>
+    </details>
+  </div>
+
+  <div class="card">
+    <div class="rowtools" style="margin:0">
+      <button id="exportJson" class="small">Save data (.json)</button>
+      <button id="importJsonBtn" class="small">Load data (.json)</button>
+      <input type="file" id="jsonInput" accept=".json" class="hidden">
+    </div>
+    <p class="muted" style="margin:8px 0 0">Your entries are also kept in this browser automatically.</p>
+  </div>
+</section>
+
+<aside>
+  <div class="card preview-card">
+    <div class="preview-head"><h2>Live preview</h2><span class="pill" id="pagePill">A4</span></div>
+    <div class="preview-wrap"><canvas id="preview"></canvas></div>
+    <div class="nav">
+      <button id="prev" class="small">◀</button>
+      <div class="where" id="where">No labels yet</div>
+      <button id="next" class="small">▶</button>
+    </div>
+    <p class="muted preview-foot" id="pageInfo"></p>
+  </div>
+</aside>
+</main>
+
+<footer><span></span><span class="credit">Developed by <b>IT Department</b><span class="sep">|</span>Copyright © 2026 Automation Systems</span><span class="ver">V 1.0.0</span></footer>
+
+<script>
+"use strict";
+/* =====================================================================
+   Core (no DOM): xlsx reading, packing-list parsing, label layout, PDF
+   ===================================================================== */
+
+// ---------- XML helpers ----------
+function decodeXml(s){
+  return String(s)
+    .replace(/_x([0-9A-Fa-f]{4})_/g,(m,h)=>String.fromCharCode(parseInt(h,16)))
+    .replace(/&(#x[0-9a-fA-F]+|#\d+|amp|lt|gt|quot|apos);/g,(m,e)=>{
+      if(e[0]==='#') return String.fromCodePoint(e[1]==='x'?parseInt(e.slice(2),16):parseInt(e.slice(1),10));
+      return {amp:'&',lt:'<',gt:'>',quot:'"',apos:"'"}[e];
+    });
+}
+function xmlAttrs(s){const o={};for(const m of s.matchAll(/([\w:.-]+)\s*=\s*"([^"]*)"/g))o[m[1]]=m[2];return o;}
+function colNum(letters){let n=0;for(const ch of letters)n=n*26+(ch.charCodeAt(0)-64);return n;}
+
+// ---------- minimal ZIP reader (uses the browser's built-in deflate) ----------
+async function unzip(ab){
+  const u8=new Uint8Array(ab), dv=new DataView(ab), td=new TextDecoder();
+  let e=-1;
+  for(let i=u8.length-22;i>=Math.max(0,u8.length-65558);i--){ if(dv.getUint32(i,true)===0x06054b50){e=i;break;} }
+  if(e<0) throw new Error('This is not a valid .xlsx file.');
+  const n=dv.getUint16(e+10,true); let p=dv.getUint32(e+16,true);
+  const files={};
+  for(let k=0;k<n;k++){
+    if(dv.getUint32(p,true)!==0x02014b50) throw new Error('The .xlsx file looks damaged.');
+    const method=dv.getUint16(p+10,true), csize=dv.getUint32(p+20,true),
+          nl=dv.getUint16(p+28,true), xl=dv.getUint16(p+30,true), cl=dv.getUint16(p+32,true),
+          off=dv.getUint32(p+42,true);
+    files[td.decode(u8.subarray(p+46,p+46+nl))]={method,csize,off};
+    p+=46+nl+xl+cl;
+  }
+  return {
+    async read(name){
+      const f=files[name]; if(!f) return null;
+      const start=f.off+30+dv.getUint16(f.off+26,true)+dv.getUint16(f.off+28,true);
+      const data=u8.subarray(start,start+f.csize);
+      let out;
+      if(f.method===0) out=data;
+      else if(f.method===8){
+        const stream=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+        out=new Uint8Array(await new Response(stream).arrayBuffer());
+      } else throw new Error('Unsupported compression in .xlsx file.');
+      return td.decode(out);
+    }
+  };
+}
+
+function parseSheetXml(xml,sst){
+  const cells={};
+  const at=xml.indexOf('<sheetData'); const body=at>=0?xml.slice(at):xml;
+  for(const m of body.matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)){
+    const a=xmlAttrs(m[1]); if(!a.r) continue;
+    const inner=m[2]||'', t=a.t||'n', vm=inner.match(/<v>([\s\S]*?)<\/v>/);
+    let v=null;
+    if(t==='s'){ if(vm) v=sst[parseInt(vm[1],10)]??''; }
+    else if(t==='inlineStr'){ let s='';for(const tm of inner.matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g))s+=tm[1]; v=decodeXml(s); }
+    else if(t==='str'||t==='e'){ if(vm) v=decodeXml(vm[1]); }
+    else if(t==='b'){ if(vm) v=vm[1]==='1'; }
+    else if(vm){ const num=parseFloat(vm[1]); v=isNaN(num)?decodeXml(vm[1]):num; }
+    if(v!==null&&v!=='') cells[a.r]=v;
+  }
+  const hidden=[];
+  for(const m of body.matchAll(/<row\b([^>]*)>/g)){const a=xmlAttrs(m[1]); if(a.hidden==='1'||a.hidden==='true') hidden.push(+a.r);}
+  Object.defineProperty(cells,'hiddenRows',{value:hidden,enumerable:false});
+  return cells;
+}
+
+async function readXlsx(ab){
+  const z=await unzip(ab);
+  const wb=await z.read('xl/workbook.xml');
+  if(!wb) throw new Error('Could not find a workbook inside this file.');
+  const relMap={};
+  for(const m of ((await z.read('xl/_rels/workbook.xml.rels'))||'').matchAll(/<Relationship\b([^>]*?)\/?>/g)){
+    const a=xmlAttrs(m[1]); relMap[a.Id]=a.Target;
+  }
+  const sst=[]; const sstXml=await z.read('xl/sharedStrings.xml');
+  if(sstXml) for(const m of sstXml.matchAll(/<si\b[^>]*>([\s\S]*?)<\/si>/g)){
+    const inner=m[1].replace(/<rPh\b[\s\S]*?<\/rPh>/g,'');
+    let t='';for(const tm of inner.matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g))t+=tm[1];
+    sst.push(decodeXml(t));
+  }
+  const sheets=[];
+  for(const m of wb.matchAll(/<sheet\b([^>]*?)\/?>/g)){
+    const a=xmlAttrs(m[1]);
+    const rid=a['r:id']||Object.entries(a).find(([k])=>/:id$/.test(k))?.[1];
+    let tgt=relMap[rid]; if(!tgt) continue;
+    tgt=tgt.startsWith('/')?tgt.slice(1):'xl/'+tgt.replace(/^\.\//,'');
+    const xml=await z.read(tgt); if(!xml) continue;
+    sheets.push({name:decodeXml(a.name||'Sheet'),cells:parseSheetXml(xml,sst)});
+  }
+  return sheets;
+}
+
+// ---------- packing list → shipment + carton rows ----------
+function isPackingSheet(cells){return Object.values(cells).some(v=>typeof v==='string'&&/size\s*wise/i.test(v));}
+
+function parsePackingList(cells){
+  const hiddenRows=new Set(cells.hiddenRows||[]);
+  const grid={}; let maxR=0;
+  for(const [ref,v] of Object.entries(cells)){
+    const m=ref.match(/^([A-Z]+)(\d+)$/); if(!m) continue;
+    const r=+m[2]; (grid[r]??={})[colNum(m[1])]=v; if(r>maxR)maxR=r;
+  }
+  const g=(r,c)=>grid[r]?.[c];
+  const str=v=>v==null?'':String(v).trim();
+  const num=v=>typeof v==='number'?v:(typeof v==='string'&&/^\s*-?\d+(\.\d+)?\s*$/.test(v)?parseFloat(v):null);
+  const texts=[];
+  for(let r=1;r<=maxR;r++) for(const c of Object.keys(grid[r]||{}).map(Number).sort((a,b)=>a-b)){
+    const v=grid[r][c]; if(typeof v==='string') texts.push({r,c,v});
+  }
+  const find=re=>{for(const t of texts){const m=t.v.match(re); if(m) return m[1].trim();} return '';};
+
+  const shipment={
+    supplier:find(/Supplier\S*\s*Name\s*:\s*(.+)/i),
+    po:find(/order[\s-]*no\.?\s*:\s*(\S+)/i),
+    item:find(/item[\s-]*no\.?\s*:\s*(\S+)/i),
+    article:find(/article[\s-]*no\.?\s*:\s*(\S+)/i),
+    description:find(/description\s*:\s*(.+)/i).replace(/\.\s*$/,''),
+    buyer:''
+  };
+  // delivery address = lines above "Packing list no." in the same column
+  const pl=texts.find(t=>/packing\s*list\s*no/i.test(t.v));
+  if(pl){
+    const lines=texts.filter(t=>t.c===pl.c&&t.r<pl.r&&!/^packing\s*list$/i.test(t.v.trim())).map(t=>t.v.trim());
+    if(lines.length&&!lines.some(l=>/germany|deutschland/i.test(l))&&lines.some(l=>/^DE[-\s]?\d/i.test(l))) lines.push('GERMANY');
+    shipment.buyer=lines.join('\n');
+  }
+
+  const rows=[], notes=[];
+  const hdr=texts.find(t=>/size\s*wise/i.test(t.v));
+  if(!hdr){ notes.push('Could not find the "SIZE WISE QTY" table in this sheet.'); return {shipment,rows,notes}; }
+  const hr=hdr.r, sr=hr+1;
+  const hcells=Object.keys(grid[hr]||{}).map(Number).sort((a,b)=>a-b).map(c=>({c,v:str(grid[hr][c])}));
+  const colOf=(re,after=0)=>hcells.find(h=>h.c>after&&re.test(h.v))?.c;
+  const cartonCol=colOf(/^carton/i);
+  const prodCol=colOf(/product|colou?r|style/i);
+  const pcsCol=colOf(/^pcs|\/\s*ctn|per\s*carton/i,hdr.c);
+  const cntCol=pcsCol?colOf(/^carton/i,pcsCol):undefined;
+  if(!cartonCol){ notes.push('Could not find the CARTON column.'); return {shipment,rows,notes}; }
+  const sizeCols=[];
+  const sizeEnd=pcsCol||hdr.c+20;
+  for(let c=(prodCol||cartonCol)+1;c<sizeEnd;c++){const v=g(sr,c); if(str(v)!=='') sizeCols.push({c,label:str(v)});}
+
+  let skippedHidden=0;
+  for(let r=sr+1;r<=maxR;r++){
+    if(/total/i.test(str(g(r,cartonCol)))) break;
+    const from=num(g(r,cartonCol)); if(from==null) continue;
+    if(hiddenRows.has(r)){ skippedHidden++; continue; }
+    let to=null;
+    for(let c=cartonCol+1;c<(prodCol||cartonCol+4);c++){const n=num(g(r,c)); if(n!=null){to=n;break;}}
+    const sizes=sizeCols.filter(s=>(num(g(r,s.c))||0)>0);
+    let units=pcsCol?num(g(r,pcsCol)):null;
+    if(units==null) units=sizes.reduce((a,s)=>a+num(g(r,s.c)),0);
+    if(!units||!sizes.length) continue;               // skip empty template rows
+    const count=cntCol?num(g(r,cntCol)):null;
+    if(cntCol&&!(count>0)) continue;                    // no cartons in this row
+    if(count>0) to=from+count-1; else if(to==null||to<from) to=from;
+    rows.push({from,to,colour:str(prodCol?g(r,prodCol):''),
+      size:sizes.length===1?sizes[0].label:sizes.map(s=>`${s.label}×${num(g(r,s.c))}`).join(' / '),
+      units});
+  }
+  if(skippedHidden) notes.push(`${skippedHidden} row(s) hidden in Excel were left out.`);
+  return {shipment,rows,notes};
+}
+
+// ---------- Helvetica metrics (standard PDF font, no embedding needed) ----------
+const HELV=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+const HELVB=[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584];
+function textWidth(s,size,bold){
+  const t=bold?HELVB:HELV; let w=0;
+  for(const ch of s){const c=ch.charCodeAt(0); w+=(c>=32&&c<=126)?t[c-32]:620;}
+  return w*size/1000;
+}
+
+// ---------- label layout (shared by preview and PDF) ----------
+const MM=72/25.4;
+const PRESETS={A4:[210,297],A5:[148,210],A6:[105,148],Letter:[215.9,279.4],L100x150:[100,150]};
+
+function wrapText(text,s,bold,w){
+  const out=[];
+  for(const para of text.split(/\r?\n/)){
+    const words=para.split(/\s+/).filter(Boolean);
+    if(!words.length){out.push('');continue;}
+    let cur=words[0];
+    for(let i=1;i<words.length;i++){const t=cur+' '+words[i]; if(textWidth(t,s,bold)<=w)cur=t; else{out.push(cur);cur=words[i];}}
+    out.push(cur);
+  }
+  return out;
+}
+function placeText(ops,text,bold,size,x,y,w,h,align){
+  text=String(text??'').trim(); if(!text||w<=0||h<=0) return;
+  let s=size, lines=wrapText(text,s,bold,w);
+  const fits=()=>lines.length*s*1.18<=h&&lines.every(l=>textWidth(l,s,bold)<=w);
+  while(!fits()&&s>4){ s=Math.max(4,s*0.94); lines=wrapText(text,s,bold,w); }
+  const lh=s*1.18, top=y+(h-lines.length*lh)/2;
+  lines.forEach((ln,i)=>{
+    const lw=textWidth(ln,s,bold);
+    ops.push({t:'text',x:align==='center'?x+(w-lw)/2:x,y:top+i*lh+lh/2+0.35*s,size:s,bold,str:ln});
+  });
+}
+function pageSize(page){
+  let [w,h]=page.preset==='custom'?[+page.w||210,+page.h||297]:PRESETS[page.preset]||PRESETS.A4;
+  if((page.orient==='landscape')!==(w>h)) [w,h]=[h,w];
+  return {w,h};
+}
+// Proportions copied from your demo label: caption column 21, value column 45;
+// rows 52pt high, address row 136pt; captions 11pt, values 16/22pt bold.
+function layoutLabel(fields,page){
+  const ps=pageSize(page);
+  const W=ps.w*MM, H=ps.h*MM, m=Math.max(0,+page.margin||0)*MM;
+  const tw=W-2*m, th=H-2*m;
+  const sumW=fields.reduce((a,f)=>a+f.weight,0);
+  const k=Math.min(tw/380,th/(52*sumW))*((+page.textScale||100)/100);
+  const capW=tw*21/66, pad=Math.max(3,5*k);
+  const ops=[{t:'rect',x:m,y:m,w:tw,h:th},{t:'line',x1:m+capW,y1:m,x2:m+capW,y2:m+th}];
+  let y=m;
+  fields.forEach((f,i)=>{
+    const h=th*f.weight/sumW;
+    if(i>0) ops.push({t:'line',x1:m,y1:y,x2:m+tw,y2:y});
+    placeText(ops,f.cap,false,11*k,m+pad,y+pad,capW-2*pad,h-2*pad,'left');
+    placeText(ops,f.val,true,f.vs*k,m+capW+pad,y+pad,tw-capW-2*pad,h-2*pad,'center');
+    y+=h;
+  });
+  return {W,H,ops};
+}
+
+// ---------- label data ----------
+const DEFAULT_CAPS={
+  supplier:'Lieferant /\nsupplier', to:'An /\nto', item:'Bestellnummer /\nPH item number',
+  colour:'Farbe /\ncolour', size:'Größe /\nsize', units:'Stück /\nunits', name:'Bezeichnung /\nname',
+  po:'Bestellungsnummer /\npurchase order no.', box:'Kartonnr. __ von ___ /\nBox no. ___ from ___'
+};
+const CAP_ORDER=['supplier','to','item','colour','size','units','name','po','box'];
+const isNum=v=>v!==''&&v!=null&&Number.isFinite(Number(v));
+
+function buildLabelList(st){
+  const all=[];
+  st.rows.forEach(r=>{
+    if(!isNum(r.from)||!isNum(r.to)) return;
+    const a=Math.round(+r.from), b=Math.round(+r.to);
+    if(b<a||b-a>5000) return;
+    for(let n=a;n<=b;n++) all.push({n,r});
+  });
+  all.sort((x,y)=>x.n-y.n);
+  const auto=all.length?all[all.length-1].n:0;
+  const total=isNum(st.totalOverride)&&+st.totalOverride>0?+st.totalOverride:auto;
+  let list=all;
+  if(isNum(st.rangeFrom)) list=list.filter(l=>l.n>=+st.rangeFrom);
+  if(isNum(st.rangeTo)) list=list.filter(l=>l.n<=+st.rangeTo);
+  return {all,list,total};
+}
+function labelFields(st,item,total){
+  const s=st.shipment, c=st.caps, r=item.r;
+  const f=[
+    {cap:c.supplier,val:s.supplier,weight:1,vs:16},
+    {cap:c.to,val:s.buyer,weight:136/52,vs:16},
+    {cap:c.item,val:s.item,weight:1,vs:22}
+  ];
+  if(st.showColour) f.push({cap:c.colour,val:r.colour,weight:1,vs:22});
+  f.push(
+    {cap:c.size,val:r.size,weight:1,vs:22},
+    {cap:c.units,val:r.units,weight:1,vs:22},
+    {cap:c.name,val:s.name,weight:1,vs:22},
+    {cap:c.po,val:s.po,weight:1,vs:22},
+    {cap:c.box,val:String(st.boxFormat||'{n} OF {total}').replace(/\{n\}/g,item.n).replace(/\{total\}/g,total),weight:1,vs:22}
+  );
+  return f;
+}
+
+// ---------- PDF writer (standard Helvetica, WinAnsi encoding) ----------
+const WINANSI={0x20AC:128,0x201A:130,0x0192:131,0x201E:132,0x2026:133,0x2020:134,0x2021:135,0x02C6:136,0x2030:137,0x0160:138,0x2039:139,0x0152:140,0x017D:142,0x2018:145,0x2019:146,0x201C:147,0x201D:148,0x2022:149,0x2013:150,0x2014:151,0x02DC:152,0x2122:153,0x0161:154,0x203A:155,0x0153:156,0x017E:158,0x0178:159};
+function pdfText(s){
+  let o='';
+  for(const ch of s){
+    const c=ch.codePointAt(0);
+    let b=(c<128||(c>=160&&c<=255))?c:(WINANSI[c]??63);
+    if(b===40||b===41||b===92) o+='\\';
+    o+=String.fromCharCode(b);
+  }
+  return o;
+}
+function buildPdf(pages,title){
+  const f=n=>(Math.round(n*100)/100).toString();
+  const objs=[];
+  objs[0]='<< /Type /Catalog /Pages 2 0 R >>';
+  objs[2]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
+  objs[3]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+  objs[4]=`<< /Title (${pdfText(title||'Carton labels')}) /Producer (Carton Label Maker) >>`;
+  const kids=[];
+  pages.forEach(pg=>{
+    const H=pg.H; let s='0 0 0 RG 0 0 0 rg 1 w\n';
+    for(const o of pg.ops){
+      if(o.t==='rect') s+=`${f(o.x)} ${f(H-o.y-o.h)} ${f(o.w)} ${f(o.h)} re S\n`;
+      else if(o.t==='line') s+=`${f(o.x1)} ${f(H-o.y1)} m ${f(o.x2)} ${f(H-o.y2)} l S\n`;
+      else if(o.t==='text') s+=`BT /${o.bold?'F2':'F1'} ${f(o.size)} Tf ${f(o.x)} ${f(H-o.y)} Td (${pdfText(o.str)}) Tj ET\n`;
+    }
+    const cId=objs.length+1; objs.push(`<< /Length ${s.length} >>\nstream\n${s}endstream`);
+    const pId=objs.length+1;
+    objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${f(pg.W)} ${f(pg.H)}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${cId} 0 R >>`);
+    kids.push(`${pId} 0 R`);
+  });
+  objs[1]=`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${kids.length} >>`;
+  let out='%PDF-1.4\n%\xE2\xE3\xCF\xD3\n'; const offs=[];
+  objs.forEach((o,i)=>{offs.push(out.length); out+=`${i+1} 0 obj\n${o}\nendobj\n`;});
+  const xref=out.length;
+  out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+offs.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('');
+  out+=`trailer\n<< /Size ${objs.length+1} /Root 1 0 R /Info 5 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  const bytes=new Uint8Array(out.length);
+  for(let i=0;i<out.length;i++) bytes[i]=out.charCodeAt(i)&255;
+  return bytes;
+}
+
+// ---------- checks ----------
+function validate(st){
+  const msgs=[];
+  const sh=st.shipment;
+  const missing=[['supplier','supplier'],['buyer','delivery address'],['item','PH item number'],['name','name'],['po','purchase order no.']].filter(([k])=>!String(sh[k]||'').trim()).map(x=>x[1]);
+  if(missing.length) msgs.push({k:'warn',t:'Empty on every label: '+missing.join(', ')+'.'});
+  if(!st.rows.length){ msgs.push({k:'info',t:'Add carton rows, or import a packing list.'}); return msgs; }
+  st.rows.forEach((r,i)=>{
+    const p=[];
+    if(!isNum(r.from)||!isNum(r.to)) p.push('carton numbers missing');
+    else if(+r.to<+r.from) p.push('"to" is smaller than "from"');
+    if(!String(r.size||'').trim()) p.push('no size');
+    if(!isNum(r.units)) p.push('no units');
+    if(st.showColour&&!String(r.colour||'').trim()) p.push('no colour');
+    if(p.length) msgs.push({k:'err',t:`Row ${i+1}: ${p.join(', ')}.`});
+  });
+  const {all,total}=buildLabelList(st);
+  const seen={}, dup=new Set();
+  all.forEach(l=>{if(seen[l.n])dup.add(l.n); seen[l.n]=1;});
+  if(dup.size) msgs.push({k:'err',t:'Carton numbers used twice: '+[...dup].slice(0,15).join(', ')+(dup.size>15?' …':'')+'.'});
+  const maxN=all.length?all[all.length-1].n:0, gaps=[];
+  for(let n=1;n<=maxN&&gaps.length<16;n++) if(!seen[n]) gaps.push(n);
+  if(gaps.length) msgs.push({k:'warn',t:'Missing carton numbers: '+gaps.slice(0,15).join(', ')+(gaps.length>15?' …':'')+'.'});
+  if(total&&total<maxN) msgs.push({k:'err',t:`"Total cartons" (${total}) is lower than the highest carton number (${maxN}).`});
+  return msgs;
+}
+
+/* =====================================================================
+   UI
+   ===================================================================== */
+if(typeof document!=='undefined') (function(){
+  const STORE='cartonLabelMaker.v1';
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const defaults=()=>({
+    shipment:{supplier:'',buyer:'',item:'',name:'',po:''},
+    showColour:false, rows:[],
+    page:{preset:'A4',w:210,h:297,orient:'portrait',margin:15,textScale:100},
+    totalOverride:'',rangeFrom:'',rangeTo:'',
+    caps:{...DEFAULT_CAPS}, boxFormat:'{n} OF {total}'
+  });
+  function merge(s){const d=defaults(); if(!s||typeof s!=='object') return d;
+    return {...d,...s,shipment:{...d.shipment,...s.shipment},page:{...d.page,...s.page},caps:{...d.caps,...s.caps},rows:Array.isArray(s.rows)?s.rows:[]};}
+  let state; try{state=merge(JSON.parse(localStorage.getItem(STORE)));}catch(e){state=defaults();}
+  let previewIdx=0, undoState=null, pendingSheets=null;
+  const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(state));}catch(e){}};
+
+  // ----- simple bound fields -----
+  const getPath=(o,p)=>p.split('.').reduce((a,k)=>a?.[k],o);
+  const setPath=(o,p,v)=>{const ks=p.split('.');const last=ks.pop();ks.reduce((a,k)=>a[k],o)[last]=v;};
+  function fillBound(){
+    document.querySelectorAll('[data-bind]').forEach(el=>{
+      const v=getPath(state,el.dataset.bind);
+      if(el.type==='checkbox') el.checked=!!v; else el.value=v??'';
+    });
+    syncPageInputs();
+  }
+  function syncPageInputs(){
+    const custom=state.page.preset==='custom';
+    if(!custom){const ps=pageSize(state.page); state.page.w=+ps.w.toFixed(1); state.page.h=+ps.h.toFixed(1);}
+    document.querySelectorAll('[data-bind="page.w"],[data-bind="page.h"]').forEach(el=>{
+      el.disabled=!custom; el.value=getPath(state,el.dataset.bind);
+    });
+  }
+  document.addEventListener('input',e=>{
+    const el=e.target; if(!el.dataset||!el.dataset.bind) return;
+    let v=el.type==='checkbox'?el.checked:el.value;
+    if(el.hasAttribute('data-num')&&v!=='') v=+v;
+    setPath(state,el.dataset.bind,v);
+    if(el.dataset.bind==='page.preset'||el.dataset.bind==='page.orient') syncPageInputs();
+    if(el.dataset.bind==='page.w'||el.dataset.bind==='page.h'){ /* custom size: orientation follows the numbers */ }
+    changed();
+  });
+
+  // ----- captions -----
+  function renderCaps(){
+    $('caps').innerHTML=CAP_ORDER.map(k=>`<label class="f">${esc(DEFAULT_CAPS[k].replace(/\n/g,' '))}<textarea data-bind="caps.${k}" rows="2"></textarea></label>`).join('');
+  }
+  $('resetCaps').onclick=()=>{state.caps={...DEFAULT_CAPS}; state.boxFormat='{n} OF {total}'; fillBound(); changed();};
+
+  // ----- carton rows -----
+  const count=r=>isNum(r.from)&&isNum(r.to)&&+r.to>=+r.from?(+r.to-+r.from+1):'';
+  function renderRows(){
+    $('rowsBody').innerHTML=state.rows.map((r,i)=>`<tr data-i="${i}">
+      <td class="idx">${i+1}</td>
+      <td><input type="number" min="1" data-f="from" value="${esc(r.from)}"></td>
+      <td><input type="number" min="1" data-f="to" value="${esc(r.to)}"></td>
+      <td><input type="number" min="1" class="cnt" data-f="count" value="${esc(count(r))}"></td>
+      <td><input data-f="colour" value="${esc(r.colour)}" placeholder="e.g. STONE"></td>
+      <td><input data-f="size" value="${esc(r.size)}" placeholder="e.g. 36"></td>
+      <td><input type="number" min="0" data-f="units" value="${esc(r.units)}"></td>
+      <td><button class="icon" data-act="del" title="Remove row">✕</button></td></tr>`).join('')||
+      '<tr><td class="empty" colspan="8">No cartons yet. Click <b>Import packing list</b> at the top, or <b>+ Add row</b> below.</td></tr>';
+  }
+  $('rowsBody').addEventListener('input',e=>{
+    const tr=e.target.closest('tr'); if(!tr) return;
+    const r=state.rows[+tr.dataset.i], f=e.target.dataset.f, v=e.target.value;
+    const q=n=>tr.querySelector(`[data-f="${n}"]`);
+    if(f==='from'){ const c=count(r); r.from=v; if(c&&isNum(v)){ r.to=+v+c-1; q('to').value=r.to; } q('count').value=count(r); }
+    else if(f==='to'){ r.to=v; q('count').value=count(r); }
+    else if(f==='count'){ if(isNum(v)&&+v>0&&isNum(r.from)){ r.to=+r.from+(+v)-1; q('to').value=r.to; } }
+    else if(f==='units') r.units=v===''?'':+v;
+    else r[f]=v;
+    changed();
+  });
+  $('rowsBody').addEventListener('click',e=>{
+    if(e.target.dataset.act!=='del') return;
+    state.rows.splice(+e.target.closest('tr').dataset.i,1); renderRows(); changed();
+  });
+  $('addRow').onclick=()=>{
+    const last=state.rows[state.rows.length-1];
+    const from=last&&isNum(last.to)?+last.to+1:1;
+    state.rows.push({from,to:from,colour:last?last.colour:'',size:'',units:''});
+    renderRows(); changed();
+    const inputs=$('rowsBody').querySelectorAll('tr:last-child input'); if(inputs[4]) inputs[4].focus();
+  };
+  $('renumber').onclick=()=>{
+    let n=1; state.rows.forEach(r=>{const c=count(r)||1; r.from=n; r.to=n+c-1; n+=c;});
+    renderRows(); changed();
+  };
+  $('clearRows').onclick=()=>{ if(!state.rows.length||confirm('Remove all carton rows?')){state.rows=[]; renderRows(); changed();} };
+
+  // ----- totals, checks, preview -----
+  function renderSummary(){
+    const {all,list,total}=buildLabelList(state);
+    const units=all.reduce((a,l)=>a+(+l.r.units||0),0);
+    $('totals').innerHTML=`<div class="stat a"><small>Labels</small><b>${all.length}</b></div>`+
+      `<div class="stat b"><small>Units</small><b>${units}</b></div>`+
+      `<div class="stat c"><small>“OF” total</small><b>${total||'–'}</b></div>`+
+      `<div class="stat d"><small>Will print</small><b>${list.length}</b></div>`;
+    const by={};
+    all.forEach(l=>{const k=(state.showColour&&l.r.colour?l.r.colour+' · ':'')+(l.r.size||'?'); (by[k]??={c:0,u:0}); by[k].c++; by[k].u+=+l.r.units||0;});
+    const ks=Object.keys(by);
+    $('sizeTable').innerHTML=ks.length?`<table class="sizes"><tr><th>Size</th>${ks.map(k=>`<th>${esc(k)}</th>`).join('')}</tr>
+      <tr><th>Cartons</th>${ks.map(k=>`<td>${by[k].c}</td>`).join('')}</tr>
+      <tr><th>Units</th>${ks.map(k=>`<td>${by[k].u}</td>`).join('')}</tr></table>`:'';
+    $('msgs').innerHTML=validate(state).map(m=>`<div class="msg ${m.k}">${esc(m.t)}</div>`).join('');
+    $('downloadBtn').disabled=!list.length;
+  }
+  function drawPreview(){
+    const {list,total}=buildLabelList(state);
+    const cv=$('preview'), ctx=cv.getContext('2d');
+    if(previewIdx>=list.length) previewIdx=Math.max(0,list.length-1);
+    const item=list[previewIdx]||{n:1,r:{from:1,to:1,colour:'',size:'',units:''}};
+    const lay=layoutLabel(labelFields(state,item,total||1),state.page);
+    const maxW=Math.min(340,cv.parentElement.clientWidth-28), maxH=520;
+    const sc=Math.min(maxW/lay.W,maxH/lay.H), dpr=window.devicePixelRatio||1;
+    cv.width=Math.round(lay.W*sc*dpr); cv.height=Math.round(lay.H*sc*dpr);
+    cv.style.width=lay.W*sc+'px'; cv.style.height=lay.H*sc+'px';
+    ctx.setTransform(sc*dpr,0,0,sc*dpr,0,0);
+    ctx.fillStyle='#fff'; ctx.fillRect(0,0,lay.W,lay.H);
+    ctx.strokeStyle='#000'; ctx.fillStyle='#000'; ctx.lineWidth=1; ctx.textBaseline='alphabetic';
+    for(const o of lay.ops){
+      if(o.t==='rect') ctx.strokeRect(o.x,o.y,o.w,o.h);
+      else if(o.t==='line'){ctx.beginPath();ctx.moveTo(o.x1,o.y1);ctx.lineTo(o.x2,o.y2);ctx.stroke();}
+      else {ctx.font=`${o.bold?'bold ':''}${o.size}px Helvetica, Arial, "Liberation Sans", sans-serif`; ctx.fillText(o.str,o.x,o.y);}
+    }
+    if(!list.length){ctx.fillStyle='rgba(255,255,255,.6)';ctx.fillRect(0,0,lay.W,lay.H);}
+    $('where').textContent=list.length?`Carton ${item.n} · label ${previewIdx+1} of ${list.length}`:'No labels yet (sample shown)';
+    const ps=pageSize(state.page);
+    $('pageInfo').textContent=`Page ${ps.w} × ${ps.h} mm · one label per page`;
+    $('pagePill').textContent=(state.page.preset==='custom'?'Custom':state.page.preset.replace('L100x150','100×150'))+(state.page.orient==='landscape'?' · landscape':'');
+    $('prev').disabled=previewIdx<=0; $('next').disabled=previewIdx>=list.length-1;
+  }
+  $('prev').onclick=()=>{previewIdx--; drawPreview();};
+  $('next').onclick=()=>{previewIdx++; drawPreview();};
+  window.addEventListener('resize',()=>drawPreview());
+
+  let t=null;
+  function changed(){ save(); renderSummary(); clearTimeout(t); t=setTimeout(drawPreview,60); }
+
+  // ----- PDF -----
+  $('downloadBtn').onclick=()=>{
+    const {list,total}=buildLabelList(state);
+    if(!list.length) return;
+    const errs=validate(state).filter(m=>m.k==='err');
+    if(errs.length&&!confirm('There are problems:\n\n'+errs.map(m=>'• '+m.t).join('\n')+'\n\nDownload the PDF anyway?')) return;
+    const pages=list.map(item=>layoutLabel(labelFields(state,item,total),state.page));
+    const name=(state.shipment.po||'carton').replace(/[^\w.-]+/g,'_');
+    const bytes=buildPdf(pages,`Carton labels ${state.shipment.po||''}`.trim());
+    const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+    const a=document.createElement('a'); a.href=url; a.download=`Box_labels_${name}.pdf`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000);
+  };
+
+  // ----- import packing list -----
+  function status(html,kind){ $('importStatus').innerHTML=html?`<div class="msg ${kind||'info'}">${html}</div>`:''; }
+  $('importBtn').onclick=()=>$('fileInput').click();
+  $('fileInput').onchange=async e=>{
+    const file=e.target.files[0]; e.target.value=''; if(!file) return;
+    if(typeof DecompressionStream==='undefined'){status('This browser is too old to read .xlsx files. Please use a current Chrome, Edge, Firefox or Safari.','err');return;}
+    try{
+      status('Reading '+esc(file.name)+' …');
+      const sheets=await readXlsx(await file.arrayBuffer());
+      const cand=sheets.filter(s=>isPackingSheet(s.cells));
+      if(!cand.length){status('No packing list table ("SIZE WISE QTY") was found in '+esc(file.name)+'.','err');return;}
+      if(cand.length===1){applyImport(cand,file.name);return;}
+      pendingSheets={cand,name:file.name};
+      $('importStatus').innerHTML=`<div class="msg info">${esc(file.name)} has ${cand.length} packing list sheets. Which one?</div>
+        <div class="sheetpick"><select id="sheetSel">${cand.map((s,i)=>`<option value="${i}">${esc(s.name)}</option>`).join('')}<option value="all">All sheets (combine)</option></select>
+        <button class="small primary" id="sheetGo">Import</button></div>`;
+      $('sheetGo').onclick=()=>{const v=$('sheetSel').value; applyImport(v==='all'?pendingSheets.cand:[pendingSheets.cand[+v]],pendingSheets.name);};
+    }catch(err){status('Could not read the file: '+esc(err.message),'err');}
+  };
+  function applyImport(sheets,fname){
+    undoState=JSON.parse(JSON.stringify(state));
+    const parsed=sheets.map(s=>({name:s.name,...parsePackingList(s.cells)}));
+    const sh=parsed.find(p=>p.shipment.po||p.shipment.supplier)?.shipment||parsed[0].shipment;
+    const rows=parsed.flatMap(p=>p.rows);
+    const keep=(nv,ov)=>nv?String(nv):ov;
+    state.shipment={supplier:keep(sh.supplier,state.shipment.supplier),buyer:keep(sh.buyer,state.shipment.buyer),
+      item:keep(sh.item,state.shipment.item),name:keep(sh.article,state.shipment.name),po:keep(sh.po,state.shipment.po)};
+    state.rows=rows;
+    const colours=new Set(rows.map(r=>r.colour).filter(Boolean));
+    if(colours.size>1) state.showColour=true;
+    state.totalOverride=''; state.rangeFrom=''; state.rangeTo=''; previewIdx=0;
+    const units=rows.reduce((a,r)=>a+(r.to-r.from+1)*r.units,0);
+    const cartons=rows.reduce((a,r)=>a+(r.to-r.from+1),0);
+    const notes=parsed.flatMap(p=>p.notes);
+    status(`Imported <b>${rows.length}</b> rows from ${esc(fname)} (${parsed.map(p=>'sheet “'+esc(p.name)+'”').join(', ')}): <b>${cartons}</b> cartons, <b>${units}</b> units`+
+      (sh.description?`, article “${esc(sh.description)}”`:'')+'. Please check the details below.'+
+      (notes.length?'<br>'+notes.map(esc).join('<br>'):'')+
+      (colours.size>1?'<br>Several colours were found, so “Show colour on label” has been switched on.':'')+
+      ` <button class="small" id="undoImport" style="margin-left:6px">Undo import</button>`, rows.length?'ok':'warn');
+    $('undoImport').onclick=()=>{state=undoState; undoState=null; status(''); refreshAll();};
+    refreshAll();
+  }
+
+  // ----- save / load / reset -----
+  $('exportJson').onclick=()=>{
+    const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));
+    const a=document.createElement('a'); a.href=url; a.download=`label_data_${(state.shipment.po||'shipment').replace(/[^\w.-]+/g,'_')}.json`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000);
+  };
+  $('importJsonBtn').onclick=()=>$('jsonInput').click();
+  $('jsonInput').onchange=async e=>{
+    const file=e.target.files[0]; e.target.value=''; if(!file) return;
+    try{state=merge(JSON.parse(await file.text())); status('Loaded '+esc(file.name)+'.','ok'); refreshAll();}
+    catch(err){status('That file is not valid label data.','err');}
+  };
+  $('clearData').onclick=()=>{ if(confirm('Clear all shipment details and cartons?\n(Page settings and label wording are kept.)')){
+    const keepPage=state.page, keepCaps=state.caps, keepFmt=state.boxFormat;
+    state=defaults(); state.page=keepPage; state.caps=keepCaps; state.boxFormat=keepFmt; previewIdx=0; status('Data cleared. Import a packing list or add carton rows.','info'); refreshAll(); } };
+
+  function refreshAll(){ fillBound(); renderRows(); changed(); }
+  renderCaps(); refreshAll();
+})();
+</script>
+</body>
+</html>
